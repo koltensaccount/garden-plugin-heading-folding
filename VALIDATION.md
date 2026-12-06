@@ -1,25 +1,34 @@
 # Validation
 
-Validated on 2026-10-07, Node 22.23.3 and Microsoft Edge 153 (Playwright).
+## Standalone checks
 
-## Standalone
+Run locally with Node 22+ and Playwright Chromium:
 
-`npm ci`, `npm run check`, `npm test`: 1 tests passed, none skipped. Tests include real Chromium interactions on focused fixtures, syntax/manifest checks and any existing Node unit coverage. Native printing is stubbed; no OS print dialog opens.
+- `npm ci`
+- `npm run check` (verifies `garden-plugin.json`, `package.json`, declared asset paths, required repo files, `screenshot.png`, and JS syntax)
+- `npm test` (Playwright Chromium browser suite covering all core behaviors and regressions):
+  - Clean heading accessible names (CDP `Accessibility.getFullAXTree`) and exact `heading.textContent` including anchor links
+  - Keyboard toggling (`Space` and `Enter`), `aria-expanded`, and focus rescue when collapsing a section containing focus
+  - Nested parent/child fold state preservation and `h1` through `h6` hierarchy ownership
+  - Table of Contents active-link correction when scrolled into a folded section, without falsely activating offscreen folded sections
+  - Auto-expansion on TOC clicks, in-page `#anchor` links, `hashchange`, and `dg:reveal-target`, plus preserving browser scroll restoration on initial load when no section is folded
+  - Safe handling of malformed `href`s, SVG links, and `target="_blank"` clicks with zero page or console errors
+  - Print expansion (`@media print`) preserving inner `display: flex` and intentional `display: none` elements while hiding fold toggles and keeping screen state intact
+  - Support for both `main.content` and non-`<main>` `.content` containers
+  - Preservation of trailing landmarks (`footer`, `.dg-nav-tools-footer`, `nav`, `dialog`, `script`) and exclusion of header/footer/aside/callout/nav/dialog/empty headings and Canvas pages
+  - Dynamic content updates via `MutationObserver` (new headings, content appended to initially empty headings, content appended inside folded sections), idempotent double-initialization, and full `content.dgFolding.destroy()` teardown
+  - Light and Dark theme WCAG 1.4.11 resting button contrast (>= 3:1), touch hit-target sizing (>= 44x44 px), guarded `:hover` on touch devices, and zero horizontal overflow at `1600px`, `1100px`, `390px`, and `320px` viewports
 
-## Previous upstream integration
+## Upstream Digital Garden integration
 
-Initial release validation used upstream Digital Garden commit `80a33ffa6cb198ecf733e5944b4a60510970e3b0` and registry commit `ed1b497a4cd584721edf51e7c1a3ef9481229818`. Each of the six reading/layout plugins was installed and built individually on Node 22. No core source modifications were required.
-
-Every nonempty subset of the six reading/layout plugins (63) was browser-tested against the actual compiled upstream page at 1800, 1100 and 390 px widths. The harness selects emitted runtime scripts/styles while preserving current core markup and configuration slots; it does not rebuild all 63 combinations separately. Checks cover responsive overflow, native right-sheet compatibility, single footer ownership, repeated initialization, folded-target navigation and complete print visibility. Six permutations of Appearance, Print and Resizable initialization passed; removing the Appearance contribution left the other controls usable.
-
-Eight separate stress scenarios passed: left-only, right-only, no panes, both collapsed across reading-width classes; reversible mouse snap and synthetic browser TouchEvents with preferred-width restoration; fold/TOC/progress/print cancellation; canvas; no headings. Console errors and uncaught page errors were asserted absent in final subset and stress runs.
-
-`TZ=UTC npm test` in upstream: 390 tests passed. Without UTC, upstream's two date expectations fail in America/Chicago (388 pass); core was not changed to hide this timezone issue.
+Initial release compatibility was validated against upstream Digital Garden commit `80a33ffa6cb198ecf733e5944b4a60510970e3b0` (registry commit `ed1b497a4cd584721edf51e7c1a3ef9481229818`) alongside companion Digital Garden plugins, with no core source modifications required.
 
 ## Screenshot
 
-`screenshot.png` is a real screenshot captured from this current upstream test garden with synthetic public demonstration notes, not a generated/mock illustration.
+`screenshot.png` was captured in headless Chromium from a synthetic sample Digital Garden note showing expanded and collapsed nested sections alongside the Table of Contents.
 
-## Limits
+## Known scope and limits
 
-Chromium/Edge was exercised, not Firefox/WebKit or physical touch hardware. Native browser `dialog`, modern layout CSS and optional relative OKLCH are used; unsupported relative colors fall back to the theme accent. Accent contrast is checked against the primary background, not every possible third-party theme surface. Current core uses full-document navigation; disabling/uninstalling is supported through rebuild and page reload, not a hot-unload API. Third-party navigation replacements may require integration checks.
+- Standalone Playwright tests target Chromium/Chrome/Edge; Safari/WebKit, Firefox, physical iOS/iPadOS touch hardware, VoiceOver, and physical OS print dialogs were not verified in CI.
+- Assumes Digital Garden's `main.content` or `.content` container structure; headings inside `<header>`, `<footer>`, `<aside>`, `<nav>`, `<dialog>`, callouts (`.callout`), print headings (`.dg-print-heading`), Canvas pages (`.canvas-page`), and empty headings without following section content are intentionally not given fold buttons.
+- Disabling or uninstalling the plugin requires rebuilding and reloading the site.

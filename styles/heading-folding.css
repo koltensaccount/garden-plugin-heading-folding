@@ -1,27 +1,89 @@
-main.content [data-dg-fold-hidden] { display: none !important; }
-main.content .dg-fold-button {
+@media not print {
+  :is(main.content, .content) [data-dg-fold-hidden][data-dg-fold-owner] {
+    display: none;
+  }
+}
+
+:is(main.content, .content) .dg-fold-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+:is(main.content, .content) .dg-fold-heading-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+:is(main.content, .content) .dg-fold-button {
+  position: relative;
   display: inline-flex;
-  width: 22px;
-  height: 22px;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin: 2px 0 0 0;
+  margin-top: calc((1lh - 26px) / 2);
   align-items: center;
   justify-content: center;
   padding: 0;
-  margin-right: 6px;
   border: 0;
-  border-radius: 3px;
-  vertical-align: middle;
+  border-radius: 4px;
+  font-size: inherit;
+  line-height: inherit;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-muted, currentColor);
   box-shadow: none;
-  opacity: 0.55;
   cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
 }
-main.content .dg-fold-button:hover, main.content .dg-fold-button:focus-visible { opacity: 1; }
-main.content .dg-fold-button:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
-.dg-fold-button .lucide { width: 15px; height: 15px; }
-.dg-fold-button .lucide + span { display: none; }
-.dg-fold-button[aria-expanded="false"] { transform: rotate(-90deg); }
+
+:is(main.content, .content) .dg-fold-button::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+:is(main.content, .content) .dg-fold-button[aria-expanded="false"] {
+  color: var(--interactive-accent, var(--text-normal, currentColor));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(main.content, .content) .dg-fold-button:hover {
+    color: var(--text-normal, currentColor);
+    background: var(--background-modifier-hover, rgba(128, 128, 128, 0.14));
+  }
+}
+
+:is(main.content, .content) .dg-fold-button:focus-visible {
+  color: var(--text-normal, currentColor);
+  outline: 2px solid var(--interactive-accent, currentColor);
+  outline-offset: 2px;
+}
+
+:is(main.content, .content) .dg-fold-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  transition: transform 150ms ease;
+}
+
+:is(main.content, .content) .dg-fold-button[aria-expanded="false"] .dg-fold-icon {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(main.content, .content) .dg-fold-button,
+  :is(main.content, .content) .dg-fold-icon {
+    transition: none;
+  }
+}
+
 @media print {
-  main.content [data-dg-fold-hidden] { display: revert !important; }
-  main.content .dg-fold-button { display: none !important; }
+  :is(main.content, .content) .dg-fold-button[aria-expanded] {
+    display: none;
+  }
+
+  :is(main.content, .content) .dg-fold-heading {
+    display: block;
+  }
 }

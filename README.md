@@ -1,26 +1,54 @@
 # Heading Folding
 
-Subtle, accessible heading disclosures with automatic expansion for links and complete printed notes.
+Let readers collapse and expand sections under headings in your Digital Garden, while keeping Table of Contents links, anchor links, and printing working cleanly.
 
 ![Heading Folding in a Digital Garden](screenshot.png)
 
+## What it does
+
+- **Clean collapsible sections:** Adds a small chevron toggle beside each heading (`h1` to `h6`) that has content underneath. Clicking it folds everything down to the next heading of the same or higher level.
+- **Preserves nested folds:** Collapsing a parent heading remembers whether any nested subheadings inside it were already folded when you reopen the parent.
+- **Auto-expands for links and URLs:** Clicking a Table of Contents entry, an internal `#section` link, or opening a shared heading URL automatically unfolds any closed parent sections and scrolls to the target.
+- **Keeps Table of Contents highlighting accurate:** If you fold a section you have scrolled into, Table of Contents highlighting moves cleanly to the visible folded parent heading without falsely activating offscreen sections.
+- **Always expands when printing:** Printing or saving a note as a PDF automatically reveals all folded sections and hides the chevron buttons on paper, while preserving inner layouts and leaving your on-screen fold state unchanged.
+- **Accessible by design:** Uses a native `<button>` (`Tab`, `Enter`, or `Space`), keeps screen-reader heading names clean, preserves `aria-expanded` state and focus outlines, and leaves heading text selectable and heading links clickable.
+
 ## Installation
 
-In Obsidian: Settings > Digital Garden > Plugins > Manage plugins > Browse & install. Until listed in the community gallery, use Install from GitHub with `koltensaccount/garden-plugin-heading-folding`. A garden with current plugin support is required. Installation is file copying only; no setup scripts or dependencies need to run on the garden. Save settings and let the site rebuild.
+Requires a Digital Garden site with plugin support (`garden-plugin.json`). No configuration or settings are required; the plugin works automatically once installed.
 
-## Usage
+1. In Obsidian, open **Settings > Digital Garden > Plugins > Manage plugins**.
+2. Install **Heading Folding** from the community gallery, or choose **Install from GitHub** and enter `koltensaccount/garden-plugin-heading-folding`.
+3. Save your settings and let your Digital Garden rebuild.
 
-Use the small heading disclosure button (Enter/Space on keyboard) to hide content through the next equal/higher heading. Parent folds preserve child fold states. Heading IDs and normal links remain intact. TOC links and hash navigation expand folded ancestors. Fold states last only for the current document. Dynamically added headings are initialized without duplicate buttons. Printing includes all content without changing screen state.
+## FAQ
 
-## Compatibility and Accessibility
+**Are there any settings to configure?**
+No. Heading Folding works out of the box with no extra settings, sidebars, or footer controls.
 
-Core TOC highlighting is corrected when its active target is hidden by a fold, even without TOC Settings. This observes core state rather than installing another scroll tracker.
+**Do folded sections stay collapsed after refreshing the page?**
+No. Fold state applies only to the current page view and resets when you reload or navigate to another note. Nothing is written to `localStorage` or cookies.
 
-Works alone and with the other reading plugins. Shared footer controls use the neutral `dg-nav-tools` convention, with a floating fallback when navigation is absent. Each plugin ships the helper it needs; none imports another plugin. Current Digital Garden uses full-document navigation. Initialization is idempotent. Native controls, accessible labels, focus outlines and appropriate ARIA states are retained. Print styles remain separate from screen preferences. Browser storage failures fall back safely.
+**Why do some headings not show a fold chevron?**
+Fold toggles are only added to content headings inside standard notes that actually have content underneath. Page title headers, empty headings, Canvas pages, navigation menus, sidebars, footers, dialogs, and headings inside callouts are left untouched.
+
+**Can I still click links inside a heading or select heading text?**
+Yes. Only the small chevron button toggles folding, so normal links, anchor IDs, and text selection on the heading itself behave as usual.
+
+**What happens when someone prints a note with folded sections?**
+Print styles automatically expand all folded sections and hide the chevron toggles on paper while preserving flex, grid, and intentionally hidden elements, and leaving your on-screen fold state unchanged.
 
 ## Development
 
-Node 22+; `npm ci`, `npm run check`, `npm test`. Tests use Node's test runner and Playwright's driver with an installed Chrome/Edge browser (`CHROME_PATH` overrides discovery). CI uses Ubuntu's Chrome. Browser tests never invoke an OS print dialog. The plugin files are ready to copy directly into `src/plugins/heading-folding/` in a current test garden. Real upstream integration and combination checks are reported in `VALIDATION.md`.
+Requires Node 22+:
+
+```sh
+npm ci
+npm run check
+npm test
+```
+
+Tests run with Node's built-in test runner and `playwright-core` using an installed Chrome, Edge, or Playwright Chromium binary (`CHROME_PATH` overrides browser lookup). CI runs on Ubuntu with Chrome. Detailed verification notes are in [VALIDATION.md](VALIDATION.md).
 
 ## License
 

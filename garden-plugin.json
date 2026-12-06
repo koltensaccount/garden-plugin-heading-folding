@@ -2,7 +2,7 @@
   "id": "heading-folding",
   "name": "Heading Folding",
   "version": "1.0.0",
-  "description": "Subtle, accessible heading disclosures with automatic expansion for links and complete printed notes.",
+  "description": "Collapse and expand sections under headings with automatic expansion for links and complete printed notes.",
   "author": "koltensaccount",
   "styles": [
     "styles/heading-folding.css"

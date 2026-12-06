@@ -1,6 +1,7 @@
 {
   "name": "garden-plugin-heading-folding",
   "version": "1.0.0",
+  "description": "Collapse and expand sections under headings in a Digital Garden.",
   "private": true,
   "scripts": {
     "check": "node scripts/check.cjs",
