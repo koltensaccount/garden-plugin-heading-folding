@@ -1,7 +1,7 @@
 {
   "id": "heading-folding",
   "name": "Heading Folding",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Collapse and expand sections under headings with automatic expansion for links and complete printed notes.",
   "author": "koltensaccount",
   "styles": [
